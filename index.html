@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>เฝ้าชามแมว</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#e8875b">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="เฝ้าชามแมว">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;500;600&family=Sarabun:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.13/hls.min.js"></script>
+<style>
+  :root{
+    --bg:#fbf6ef; --card:#fffdf9; --ink:#3b2f2a; --muted:#8a7b72; --line:#efe4d8;
+    --accent:#e8875b; --accent-2:#f4b88f; --ok:#4f9d69; --bad:#d0564f; --soft:#fdeee3;
+    --r:18px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font-family:'Sarabun',system-ui,sans-serif;font-size:16px}
+  h1,h2,h3,.btn,.chip{font-family:'Mitr',sans-serif}
+  .wrap{max-width:760px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) 14px calc(80px + env(safe-area-inset-bottom))}
+  header{display:flex;align-items:center;gap:12px;margin:4px 2px 16px}
+  header .logo{width:46px;height:46px;border-radius:14px;background:var(--accent);display:grid;place-items:center;font-size:26px}
+  header h1{font-size:22px;margin:0;font-weight:600}
+  header .sub{font-size:13px;color:var(--muted)}
+  .chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:4px 10px;border-radius:99px;background:var(--soft);color:var(--ink)}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--muted)}
+  .dot.on{background:var(--ok)} .dot.off{background:var(--bad)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:14px;box-shadow:0 2px 0 #f1e6da}
+  .card h2{font-size:17px;margin:0 0 12px;font-weight:500;display:flex;align-items:center;gap:8px;justify-content:space-between}
+  .card h2 .t{display:flex;align-items:center;gap:8px}
+  .btn{border:0;border-radius:12px;padding:10px 16px;font-size:15px;cursor:pointer;background:var(--accent);color:#fff;font-weight:500}
+  .btn:disabled{opacity:.5;cursor:default}
+  .btn.ghost{background:var(--soft);color:var(--ink)}
+  .btn.sm{padding:6px 12px;font-size:13px;border-radius:10px}
+  .muted{color:var(--muted);font-size:14px}
+  .err{color:var(--bad);font-size:14px;white-space:pre-wrap}
+  /* live */
+  .live{position:relative;background:#2b2320;border-radius:14px;aspect-ratio:16/9;overflow:hidden;display:grid;place-items:center;color:#e9ddd3}
+  .live video{width:100%;height:100%;object-fit:contain;background:#000}
+  .live .ph{text-align:center;padding:16px}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+  /* gallery */
+  .gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+  .shot{border-radius:12px;overflow:hidden;background:var(--soft);border:1px solid var(--line);cursor:pointer}
+  .shot .img{aspect-ratio:4/3;display:grid;place-items:center;font-size:13px;color:var(--muted);background:#f6ebe0}
+  .shot img{width:100%;height:100%;object-fit:cover;display:block}
+  .shot .cap{font-size:12px;padding:6px 8px;color:var(--muted)}
+  /* feed */
+  .feed{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .stepper{display:flex;align-items:center;background:var(--soft);border-radius:12px}
+  .stepper button{border:0;background:none;font-size:22px;width:42px;height:42px;cursor:pointer;color:var(--ink)}
+  .stepper span{min-width:64px;text-align:center;font-family:'Mitr';font-size:18px}
+  /* status */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+  .stat{background:var(--soft);border-radius:12px;padding:10px 12px}
+  .stat .k{font-size:12px;color:var(--muted)}
+  .stat .v{font-family:'Mitr';font-size:17px;word-break:break-word}
+  /* history */
+  .hist{list-style:none;margin:0;padding:0}
+  .hist li{display:flex;justify-content:space-between;padding:8px 2px;border-bottom:1px dashed var(--line);font-size:14px}
+  .hist li:last-child{border:0}
+  details summary{cursor:pointer;color:var(--muted);font-size:14px}
+  pre{background:#2b2320;color:#f3e7dc;padding:12px;border-radius:12px;font-size:12px;overflow:auto;max-height:360px}
+  select{font:inherit;padding:6px 8px;border-radius:10px;border:1px solid var(--line);background:#fff}
+  /* lightbox */
+  .lb{position:fixed;inset:0;background:rgba(30,22,18,.88);display:none;place-items:center;z-index:9;padding:16px}
+  .lb.show{display:grid}
+  .lb img{max-width:100%;max-height:82vh;border-radius:12px}
+  .lb .cap{color:#f3e7dc;text-align:center;margin-top:10px;font-size:14px}
+  .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:.25s;pointer-events:none;z-index:10}
+  .toast.show{opacity:1}
+  .spin{display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:s .8s linear infinite;vertical-align:-2px}
+  @keyframes s{to{transform:rotate(360deg)}}
+  /* PIN */
+  .pin{position:fixed;inset:0;background:var(--bg);display:none;place-items:center;z-index:20;padding:16px}
+  .pin.show{display:grid}
+  .pin .box{width:100%;max-width:340px;text-align:center}
+  .pin .logo{width:64px;height:64px;border-radius:18px;background:var(--accent);display:grid;place-items:center;font-size:34px;margin:0 auto 12px}
+  .pin h1{font-size:22px;margin:0 0 4px;font-weight:600}
+  .pin input{width:100%;font:inherit;font-family:'Mitr';font-size:24px;letter-spacing:8px;text-align:center;padding:12px;border-radius:14px;border:1px solid var(--line);background:#fff;margin:16px 0 10px}
+  .pin .btn{width:100%;padding:12px}
+  .pin label{display:flex;gap:8px;align-items:center;justify-content:center;font-size:14px;color:var(--muted);margin-top:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">🐱</div>
+    <div style="flex:1">
+      <h1 id="devName">เฝ้าชามแมว</h1>
+      <div class="sub" id="updated">กำลังโหลด…</div>
+    </div>
+    <span class="chip"><span class="dot" id="onlineDot"></span><span id="onlineTxt">—</span></span>
+  </header>
+
+  <!-- ภาพสด -->
+  <section class="card">
+    <h2><span class="t">📹 ภาพสด</span><span class="muted" style="font-size:12px">ดีเลย์ราว 5–10 วินาที</span></h2>
+    <div class="live" id="live">
+      <div class="ph"><div style="font-size:34px">🎥</div><div>กดปุ่มด้านล่างเพื่อเปิดภาพสด</div></div>
+    </div>
+    <div class="row">
+      <button class="btn" id="liveBtn" onclick="startLive()">เปิดภาพสด</button>
+      <button class="btn ghost" id="liveStop" onclick="stopLive()" style="display:none">ปิด</button>
+      <span class="muted" id="liveMsg"></span>
+    </div>
+  </section>
+
+  <!-- การตรวจจับโมชั่น -->
+  <section class="card">
+    <h2>
+      <span class="t">👀 การตรวจจับโมชั่น</span>
+      <span class="row" style="margin:0">
+        <select id="hours" onchange="loadLogs()">
+          <option value="6">6 ชม.</option>
+          <option value="24" selected>24 ชม.</option>
+          <option value="72">3 วัน</option>
+          <option value="168">7 วัน</option>
+        </select>
+        <button class="btn ghost sm" onclick="loadLogs()">รีเฟรช</button>
+      </span>
+    </h2>
+    <div class="grid">
+      <div class="stat"><div class="k">จำนวนครั้ง</div><div class="v" id="motionCount">—</div></div>
+      <div class="stat"><div class="k">ล่าสุดเมื่อ</div><div class="v" id="motionLast">—</div></div>
+    </div>
+    <div id="galleryMsg" class="muted" style="margin-top:10px">กำลังโหลด…</div>
+    <div class="muted" style="margin-top:6px;font-size:13px">ดูรูปที่กล้องถ่ายไว้ได้ในแอป Smart Life</div>
+  </section>
+
+  <!-- ให้อาหาร -->
+  <section class="card" id="feedCard" style="display:none">
+    <h2><span class="t">🍚 ให้อาหารตอนนี้</span></h2>
+    <div class="feed">
+      <div class="stepper" id="stepper">
+        <button onclick="step(-1)">−</button><span id="portion">1</span><button onclick="step(1)">+</button>
+      </div>
+      <button class="btn" id="feedBtn" onclick="feedNow()">ให้อาหาร</button>
+      <span class="muted" id="feedUnit"></span>
+    </div>
+  </section>
+
+  <!-- สถานะ -->
+  <section class="card">
+    <h2><span class="t">📊 สถานะเครื่อง</span><button class="btn ghost sm" onclick="loadDashboard()">รีเฟรช</button></h2>
+    <div id="stats" class="grid"></div>
+    <div id="statsMsg" class="muted"></div>
+  </section>
+
+  <!-- ประวัติให้อาหาร -->
+  <section class="card">
+    <h2><span class="t">🕒 ประวัติล่าสุด</span></h2>
+    <ul class="hist" id="hist"></ul>
+    <div id="histMsg" class="muted"></div>
+  </section>
+
+  <!-- บัญชี -->
+  <section class="card">
+    <h2><span class="t muted" id="userTxt" style="font-size:14px;font-family:'Sarabun'"></span><button class="btn ghost sm" onclick="doLogout()">ออกจากระบบ</button></h2>
+  </section>
+
+  <!-- debug -->
+  <section class="card">
+    <details>
+      <summary>🔧 ข้อมูลดิบ (สำหรับตรวจสอบ)</summary>
+      <pre id="raw">—</pre>
+    </details>
+  </section>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div class="pin" id="loginScreen">
+  <div class="box">
+    <div class="logo">🐱</div>
+    <h1>เฝ้าชามแมว</h1>
+    <form id="stepEmail" onsubmit="askOtp(event)">
+      <div class="muted">ใส่อีเมลเพื่อรับรหัสเข้าใช้งาน</div>
+      <input id="emailInput" type="email" autocomplete="email" placeholder="you@example.com" required style="letter-spacing:0;font-size:18px">
+      <button class="btn" id="emailBtn" type="submit">ส่งรหัสไปที่อีเมล</button>
+    </form>
+    <form id="stepCode" onsubmit="checkOtp(event)" style="display:none">
+      <div class="muted">ใส่รหัส 6 หลักที่ส่งไปที่<br><b id="sentTo"></b></div>
+      <input id="codeInput" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••" required>
+      <button class="btn" id="codeBtn" type="submit">เข้าใช้งาน</button>
+      <div class="row" style="justify-content:center">
+        <button class="btn ghost sm" type="button" onclick="backToEmail()">เปลี่ยนอีเมล</button>
+        <button class="btn ghost sm" type="button" id="resendBtn" onclick="askOtp()">ส่งรหัสใหม่</button>
+      </div>
+    </form>
+    <div class="muted" id="loginInfo" style="margin-top:10px"></div>
+    <div class="err" id="loginMsg" style="margin-top:10px"></div>
+  </div>
+</div>
+
+<script>
+/* ---------- ป้ายชื่อภาษาไทยของฟิลด์ที่พบบ่อย ---------- */
+const LABELS = {
+  battery_percentage:'แบตเตอรี่', feed_state:'สถานะการให้อาหาร', feed_report:'ให้อาหารล่าสุด (ส่วน)',
+  manual_feed:'ให้อาหารด้วยมือ', quick_feed:'ให้อาหารด่วน', meal_plan:'ตารางมื้ออาหาร',
+  factory_reset:'รีเซ็ตเครื่อง', light:'ไฟ', voice_times:'เสียงเรียก', charge_state:'กำลังชาร์จ',
+  surplus_grain:'อาหารคงเหลือ', food_shortage:'อาหารใกล้หมด', fault:'ข้อผิดพลาด',
+  basic_flip:'กลับภาพ', motion_switch:'ตรวจจับโมชั่น', motion_sensitivity:'ความไวโมชั่น',
+  movement_detect_pic:'รูปโมชั่น', sd_status:'สถานะ SD card', ipc_work_mode:'โหมดกล้อง',
+  basic_indicator:'ไฟสถานะ', record_switch:'บันทึกวิดีโอ'
+};
+const VALUE_TH = { standby:'พร้อม', feeding:'กำลังให้อาหาร', done:'เสร็จแล้ว', true:'ใช่', false:'ไม่', none:'ไม่มี', 0:'0' };
+const FEED_CODES = ['manual_feed','quick_feed'];
+
+let SPEC = null, STATUS = [], feedFn = null, portion = 1;
+let hls = null, liveTimer = null;
+
+/* ---------- ตัวช่วย ---------- */
+const $ = id => document.getElementById(id);
+/* ---------- ล็อกอินด้วยอีเมล + OTP ---------- */
+const TOKEN_KEY = 'catfeeder_token', EMAIL_KEY = 'catfeeder_email';
+let TOKEN = '', EMAIL = '';
+try { TOKEN = localStorage.getItem(TOKEN_KEY) || ''; EMAIL = localStorage.getItem(EMAIL_KEY) || ''; } catch(e){}
+try { localStorage.removeItem('catfeeder_pin'); } catch(e){}
+let started = false;
+
+const errText = e => String((e && e.message) || e).replace(/^.*AUTH_REQUIRED:\s*/, '');
+/* เรียก Apps Script ผ่าน JSON API (doPost) — ใช้ text/plain เพื่อไม่ต้องทำ CORS preflight
+   และไม่ส่งคุกกี้ Google จึงไม่เจอปัญหาล็อกอินหลายบัญชี */
+const API_URL = 'https://script.google.com/macros/s/AKfycbyAgXuHIG477Lj_f_o252NYrGbR9MSRr_msY5MHly3iXlSHLojqTGCdPkLx1E5oZB6M_Q/exec';
+async function raw(fn, ...args){
+  let res;
+  try {
+    res = await fetch(API_URL, {
+      method: 'POST', redirect: 'follow', credentials: 'omit',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ fn: fn, args: args })
+    });
+  } catch(e){ throw new Error('เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ตรวจสอบอินเทอร์เน็ต'); }
+  let j;
+  try { j = await res.json(); } catch(e){ throw new Error('เซิร์ฟเวอร์ตอบกลับผิดรูปแบบ (HTTP ' + res.status + ')'); }
+  if (!j.ok) throw new Error(j.error || 'เกิดข้อผิดพลาด');
+  return j.data;
+}
+function call(fn, ...args){
+  return raw(fn, TOKEN, ...args).catch(e => {
+    if (/AUTH_REQUIRED/.test(String((e && e.message) || e))) showLogin(errText(e));
+    throw e;
+  });
+}
+function showLogin(msg){
+  TOKEN = '';
+  try { localStorage.removeItem(TOKEN_KEY); } catch(e){}
+  $('loginMsg').textContent = msg || '';
+  $('loginInfo').textContent = '';
+  $('emailInput').value = EMAIL || '';
+  backToEmail();
+  $('loginScreen').classList.add('show');
+}
+function backToEmail(){
+  $('stepCode').style.display = 'none'; $('stepEmail').style.display = '';
+  setTimeout(() => $('emailInput').focus(), 50);
+}
+async function askOtp(ev){
+  if (ev) ev.preventDefault();
+  const email = $('emailInput').value.trim().toLowerCase();
+  const b = ev ? $('emailBtn') : $('resendBtn'); const old = b.textContent;
+  b.disabled = true; b.innerHTML = '<span class="spin"></span> กำลังส่ง…';
+  $('loginMsg').textContent = ''; $('loginInfo').textContent = '';
+  try {
+    const r = await raw('requestOtp', email);
+    EMAIL = email; $('sentTo').textContent = email;
+    $('stepEmail').style.display = 'none'; $('stepCode').style.display = '';
+    $('loginInfo').textContent = r.msg; $('codeInput').value = '';
+    setTimeout(() => $('codeInput').focus(), 50);
+  } catch(e){ $('loginMsg').textContent = errText(e); }
+  b.disabled = false; b.textContent = old;
+}
+async function checkOtp(ev){
+  ev.preventDefault();
+  const b = $('codeBtn'); b.disabled = true; b.innerHTML = '<span class="spin"></span> กำลังตรวจสอบ…';
+  $('loginMsg').textContent = '';
+  try {
+    const r = await raw('verifyOtp', EMAIL, $('codeInput').value.trim());
+    TOKEN = r.token; EMAIL = r.email;
+    try { localStorage.setItem(TOKEN_KEY, TOKEN); localStorage.setItem(EMAIL_KEY, EMAIL); } catch(e){}
+    $('loginScreen').classList.remove('show');
+    showUser(); start();
+  } catch(e){ $('loginMsg').textContent = errText(e); }
+  b.disabled = false; b.textContent = 'เข้าใช้งาน';
+}
+async function doLogout(){
+  if (!confirm('ออกจากระบบในเครื่องนี้?')) return;
+  try { await raw('logout', TOKEN); } catch(e){}
+  stopLive(); showLogin('ออกจากระบบแล้ว');
+}
+function showUser(){ $('userTxt').textContent = EMAIL ? '👤 ' + EMAIL : ''; }
+function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2600); }
+function fmtTime(ms){
+  const d = new Date(ms), now = new Date();
+  const hm = d.toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'});
+  if (d.toDateString() === now.toDateString()) return 'วันนี้ ' + hm;
+  const y = new Date(now); y.setDate(now.getDate()-1);
+  if (d.toDateString() === y.toDateString()) return 'เมื่อวาน ' + hm;
+  return d.toLocaleDateString('th-TH',{day:'numeric',month:'short'}) + ' ' + hm;
+}
+function label(code){ return LABELS[code] || code; }
+function niceValue(v){
+  if (v === null || v === undefined) return '—';
+  if (typeof v === 'string' && v.length > 40) return '(ข้อมูล ' + v.length + ' ตัวอักษร)';
+  return VALUE_TH[String(v)] !== undefined ? VALUE_TH[String(v)] : String(v);
+}
+function parseValues(s){ try { return typeof s === 'string' ? JSON.parse(s) : (s || {}); } catch(e){ return {}; } }
+
+/* ถอดค่า DP ที่เป็นรูป: base64 → JSON {bucket, files:[[path,key]]} หรือมี url */
+function parsePic(value){
+  if (typeof value !== 'string' || value.length < 16) return null;
+  let obj = null;
+  try { obj = JSON.parse(value); } catch(e){}
+  if (!obj){ try { obj = JSON.parse(decodeURIComponent(escape(atob(value)))); } catch(e){} }
+  if (!obj || typeof obj !== 'object') return null;
+  if (obj.files && obj.files.length){
+    const f = obj.files[0];
+    const path = Array.isArray(f) ? f[0] : (f.path || f.file || f);
+    const key  = Array.isArray(f) ? f[1] : (f.key || obj.key || '');
+    return { bucket: obj.bucket, path: path, key: key || '' };
+  }
+  if (obj.url) return { url: obj.url, key: obj.key || '' };
+  return null;
+}
+
+/* ---------- สถานะ/ฟังก์ชัน ---------- */
+async function loadDashboard(){
+  $('statsMsg').innerHTML = '<span class="spin"></span> กำลังโหลด…';
+  try {
+    const d = await call('getDashboard');
+    $('raw').textContent = JSON.stringify(d, null, 2);
+    if (d.info.ok){
+      $('devName').textContent = d.info.data.name || 'เฝ้าชามแมว';
+      const on = !!d.info.data.online;
+      $('onlineDot').className = 'dot ' + (on ? 'on' : 'off');
+      $('onlineTxt').textContent = on ? 'ออนไลน์' : 'ออฟไลน์';
+    }
+    if (d.spec.ok){ SPEC = d.spec.data; setupFeed(); }
+    STATUS = d.status.ok ? d.status.data : [];
+    renderStats();
+    const errs = ['info','spec','status'].filter(k => !d[k].ok).map(k => k + ': ' + d[k].error);
+    $('statsMsg').innerHTML = errs.length ? '<div class="err">' + errs.join('\n') + '</div>' : '';
+    $('updated').textContent = 'อัปเดต ' + fmtTime(d.fetchedAt);
+  } catch(e){
+    $('statsMsg').innerHTML = '<div class="err">' + (e.message || e) + '</div>';
+    $('updated').textContent = 'เชื่อมต่อไม่ได้';
+  }
+}
+
+function renderStats(){
+  const box = $('stats'); box.innerHTML = '';
+  STATUS.filter(s => !parsePic(s.value) && !(typeof s.value === 'string' && s.value.length > 40))
+    .forEach(s => {
+      const el = document.createElement('div'); el.className = 'stat';
+      let v = niceValue(s.value);
+      if (s.code === 'battery_percentage') v += '%';
+      el.innerHTML = '<div class="k"></div><div class="v"></div>';
+      el.querySelector('.k').textContent = label(s.code);
+      el.querySelector('.v').textContent = v;
+      box.appendChild(el);
+    });
+  if (!box.children.length) box.innerHTML = '<div class="muted">ไม่มีข้อมูลสถานะ</div>';
+}
+
+function setupFeed(){
+  const fns = (SPEC && SPEC.functions) || [];
+  feedFn = fns.find(f => f.code === 'manual_feed')
+        || fns.find(f => f.code === 'quick_feed')
+        || fns.find(f => /feed/i.test(f.code) && /integer|bool/i.test(f.type));
+  if (!feedFn) { $('feedCard').style.display = 'none'; return; }
+  $('feedCard').style.display = '';
+  const isInt = /integer|value/i.test(feedFn.type);
+  $('stepper').style.display = isInt ? '' : 'none';
+  if (isInt){
+    const v = parseValues(feedFn.values);
+    feedFn._min = Number(v.min ?? 1); feedFn._max = Number(v.max ?? 12); feedFn._step = Number(v.step ?? 1);
+    portion = Math.max(feedFn._min, Math.min(feedFn._max, portion));
+    $('portion').textContent = portion;
+    $('feedUnit').textContent = 'ส่วน (' + feedFn._min + '–' + feedFn._max + ')';
+  } else {
+    $('feedUnit').textContent = '';
+  }
+}
+function step(d){
+  if (!feedFn) return;
+  portion = Math.max(feedFn._min, Math.min(feedFn._max, portion + d * (feedFn._step || 1)));
+  $('portion').textContent = portion;
+}
+async function feedNow(){
+  if (!feedFn) return;
+  const isInt = /integer|value/i.test(feedFn.type);
+  const msg = isInt ? 'ให้อาหาร ' + portion + ' ส่วน ตอนนี้เลยไหม?' : 'ให้อาหารตอนนี้เลยไหม?';
+  if (!confirm(msg)) return;
+  const b = $('feedBtn'); b.disabled = true; b.innerHTML = '<span class="spin"></span> กำลังส่ง…';
+  try {
+    await call('sendCommand', feedFn.code, isInt ? portion : true);
+    toast('ส่งคำสั่งให้อาหารแล้ว 🐟');
+    setTimeout(loadDashboard, 4000); setTimeout(loadLogs, 8000);
+  } catch(e){ toast('ส่งไม่สำเร็จ: ' + (e.message || e)); }
+  b.disabled = false; b.textContent = 'ให้อาหาร';
+}
+
+/* ---------- ประวัติ + รูปโมชั่น ---------- */
+async function loadLogs(){
+  $('galleryMsg').innerHTML = '<span class="spin"></span> กำลังโหลด…';
+  $('histMsg').textContent = '';
+  try {
+    const r = await call('getLogs', Number($('hours').value));
+    const logs = r.logs || [];
+    const motions = [], hist = [];
+    logs.forEach(l => {
+      if (l.code === 'movement_detect_pic' || parsePic(l.value)) motions.push(l);
+      else if (!(typeof l.value === 'string' && l.value.length > 40)) hist.push(l);
+    });
+    renderMotion(motions);
+    renderHist(hist);
+  } catch(e){
+    $('galleryMsg').innerHTML = '<div class="err">' + (e.message || e) + '</div>';
+  }
+}
+
+function renderMotion(list){
+  $('motionCount').textContent = list.length + ' ครั้ง';
+  $('motionLast').textContent = list.length ? fmtTime(list[0].time) : '—';
+  $('galleryMsg').textContent = list.length ? '' : 'ไม่มีการตรวจจับโมชั่นในช่วงเวลานี้';
+}
+
+function renderHist(list){
+  const ul = $('hist'); ul.innerHTML = '';
+  const show = list.filter(l => /feed|food|grain/i.test(l.code));
+  const items = (show.length ? show : list).slice(0, 15);
+  if (!items.length){ $('histMsg').textContent = 'ยังไม่มีประวัติ'; return; }
+  items.forEach(l => {
+    const li = document.createElement('li');
+    li.innerHTML = '<span></span><span class="muted"></span>';
+    li.children[0].textContent = label(l.code) + ': ' + niceValue(l.value);
+    li.children[1].textContent = fmtTime(l.time);
+    ul.appendChild(li);
+  });
+}
+
+/* ---------- ภาพสด ---------- */
+async function startLive(){
+  const b = $('liveBtn'); b.disabled = true; b.innerHTML = '<span class="spin"></span> กำลังเชื่อมต่อ…';
+  $('liveMsg').textContent = '';
+  try {
+    const r = await call('getLiveStream', 'hls');
+    playHls(r.url);
+    $('liveStop').style.display = '';
+    // ลิงก์หมดอายุได้ ขอใหม่อัตโนมัติทุก 8 นาที
+    clearInterval(liveTimer);
+    liveTimer = setInterval(async () => { try { const n = await call('getLiveStream','hls'); playHls(n.url); } catch(e){} }, 8 * 60 * 1000);
+  } catch(e){
+    $('liveMsg').innerHTML = '<span class="err">เปิดภาพสดไม่ได้: ' + (e.message || e) + '</span>';
+  }
+  b.disabled = false; b.textContent = 'เชื่อมต่อใหม่';
+}
+function playHls(url){
+  const box = $('live');
+  let v = box.querySelector('video');
+  if (!v){ box.innerHTML = ''; v = document.createElement('video'); v.controls = true; v.muted = true; v.playsInline = true; v.autoplay = true; box.appendChild(v); }
+  if (hls){ hls.destroy(); hls = null; }
+  if (window.Hls && Hls.isSupported()){
+    hls = new Hls({ liveSyncDurationCount: 2 });
+    hls.on(Hls.Events.ERROR, (_, data) => {
+      if (data.fatal) $('liveMsg').innerHTML = '<span class="err">สตรีมสะดุด (' + data.details + ') ลองกด เชื่อมต่อใหม่</span>';
+    });
+    hls.loadSource(url); hls.attachMedia(v);
+  } else if (v.canPlayType('application/vnd.apple.mpegurl')){
+    v.src = url;
+  } else {
+    $('liveMsg').textContent = 'เบราว์เซอร์นี้เล่น HLS ไม่ได้';
+  }
+  v.play().catch(()=>{});
+}
+function stopLive(){
+  clearInterval(liveTimer);
+  if (hls){ hls.destroy(); hls = null; }
+  $('live').innerHTML = '<div class="ph"><div style="font-size:34px">🎥</div><div>ปิดภาพสดแล้ว</div></div>';
+  $('liveStop').style.display = 'none'; $('liveBtn').textContent = 'เปิดภาพสด'; $('liveMsg').textContent = '';
+}
+
+/* ---------- เริ่มทำงาน + รีเฟรชอัตโนมัติ ---------- */
+function start(){
+  loadDashboard();
+  loadLogs();
+  if (started) return;
+  started = true;
+  setInterval(() => { if (!document.hidden && TOKEN) loadDashboard(); }, 60 * 1000);
+  setInterval(() => { if (!document.hidden && TOKEN) loadLogs(); }, 3 * 60 * 1000);
+}
+if (TOKEN) { showUser(); start(); } else showLogin();
+
+/* ทำให้ติดตั้งเป็นแอปได้ */
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+document.addEventListener('visibilitychange', () => { if (!document.hidden && TOKEN) loadDashboard(); });
+</script>
+</body>
+</html>
